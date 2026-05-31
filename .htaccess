@@ -1,0 +1,53 @@
+# =========================================================
+# .htaccess — Parking Management System Security Rules
+# =========================================================
+
+Options -Indexes
+ServerSignature Off
+
+# ── Block direct browser access to sensitive directories ──
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to includes/
+    RewriteRule ^includes/.*$   - [F,L]
+
+    # Block direct access to sql/
+    RewriteRule ^sql/.*$        - [F,L]
+
+    # Block direct access to cron/
+    RewriteRule ^cron/.*$       - [F,L]
+
+    # api/ is accessible via fetch() from same origin
+    # exports/ is handled by PHP requireAuth()
+</IfModule>
+
+# ── Deny via FilesMatch as backup ──
+<FilesMatch "\.(sql|sh|log|env)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# ── Security headers ──
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ── Prevent access to dot files ──
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
